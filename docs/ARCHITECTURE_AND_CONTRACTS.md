@@ -8,7 +8,7 @@ Concise reference for cross-service conventions and Backend ↔ RAG integration.
 | :--- | :--- | :--- | :--- | :--- |
 | `client` | React 18, Vite, React Router, TanStack Query, Axios, Tailwind | `5173` | UI only (no business rules) | `/client` |
 | `server` | Node 20, Express, Mongoose, Zod, JWT, Multer, `node-cron` | `5000` (`/api/v1`) | Auth, RBAC, DB, deterministic rules, file storage, RAG client | `/server` |
-| `rag-service` | Python 3.11, FastAPI, Pydantic v2, ChromaDB, `sentence-transformers`, PyMuPDF, `python-docx` | `8000` (`/v1`) | Policy ingestion, vector store, LLM calls (no MongoDB access) | `/rag-service` |
+| `rag-service` | Python 3.11+, FastAPI, Pydantic v2, LangChain, Qdrant, `sentence-transformers`, PyMuPDF, `python-docx` | `8000` (`/v1`) | Policy ingestion, vector store, LLM calls (no MongoDB access) | `/rag-service` |
 | `MongoDB` | MongoDB 7 | `27017` | Persistent store for all app collections | — |
 
 ## 2. Global API Conventions
