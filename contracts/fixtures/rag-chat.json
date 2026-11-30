@@ -1,0 +1,22 @@
+{
+  "answer": "Based on our onboarding policy, identity review normally takes up to 48 hours once a valid proof of address dated within 3 months is provided.",
+  "citations": [
+    {
+      "policyId": "000000000000000000000001",
+      "policyVersion": 1,
+      "chunkId": "pol001-v1-c002",
+      "title": "Broadband Onboarding Policy",
+      "page": 2,
+      "section": "Identity Verification",
+      "snippet": "Applicants must provide proof of address dated within 3 months. Review takes up to 48 hours."
+    }
+  ],
+  "confidence": 0.84,
+  "intent": "policy_question",
+  "escalate": false,
+  "escalationReason": null,
+  "suggestedFollowUps": [
+    "What documents are accepted for proof of address?",
+    "How long does service setup take?"
+  ]
+}

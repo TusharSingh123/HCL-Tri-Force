@@ -1,0 +1,12 @@
+{
+  "jobId": "job_mock_ingest_001",
+  "type": "ingest",
+  "status": "succeeded",
+  "progress": 100,
+  "result": {
+    "chunkCount": 18,
+    "pageCount": 5,
+    "warnings": []
+  },
+  "error": null
+}

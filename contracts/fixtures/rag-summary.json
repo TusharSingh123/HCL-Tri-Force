@@ -1,0 +1,10 @@
+{
+  "headline": "Portfolio summary generated for delayed onboarding cases.",
+  "overview": "Delays are concentrated in identity verification and external line setup stages.",
+  "patterns": [
+    "Overdue customer proof-of-address uploads are delaying identity review."
+  ],
+  "issues": [],
+  "customerDrafts": [],
+  "confidence": 0.82
+}

@@ -1,0 +1,18 @@
+{
+  "summary": "Your application is currently in its active stage while our team completes the standard checks.",
+  "whyStuckExplanation": "This step is taking longer than expected based on our standard stage timeline.",
+  "customerNextStep": "Please check your open action requests or watch for updates from our team.",
+  "isActionRequiredFromCustomer": false,
+  "citations": [
+    {
+      "policyId": "000000000000000000000001",
+      "policyVersion": 1,
+      "chunkId": "pol001-v1-c002",
+      "title": "Broadband Onboarding Policy",
+      "page": 2,
+      "section": "Identity Verification",
+      "snippet": "Applicants must provide proof of address dated within 3 months. Review takes up to 48 hours."
+    }
+  ],
+  "confidence": 0.85
+}
