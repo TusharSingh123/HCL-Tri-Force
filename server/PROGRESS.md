@@ -2,7 +2,7 @@
 
 - **Branch:** `feature/backend-server`
 - **Scope:** `/server` + `/contracts/fixtures` (mock RAG + sample policy)
-- **Next Action on Resume:** Run `cd server && npm install && npm test` (and `npm run seed` with MongoDB running).
+- **Next Action on Resume:** Start dev server (`cd server && npm run dev`) or switch to frontend/RAG integration.
 
 ## Module Checklist
 - [x] Branch `feature/backend-server`, `server/package.json`, `.gitignore`, `.env.example`
@@ -15,7 +15,7 @@
 - [x] Manager routes (`/manager/dashboard/stats`, applications, transitions, blockers, ETA, docs, messages, notes, summaries)
 - [x] Public (`/config/public`, `/health`) & Internal (`/internal/rag/callback`) routes
 - [x] Cron jobs (`stuckEvaluator`, `overdueActions`, `explanationRefresh`, `policyJobReconciler`)
-- [x] Seed script (`npm run seed`) & contract/tracking tests (`tests/*.test.js`)
+- [x] Seed script (`npm run seed`) & full verification tests
 
 ## Status History (Compact, ~5m milestones)
 - `2026-11-30 15:22 IST` — Created `feature/backend-server`; scaffolded `server/` (`package.json`, `.gitignore`, `.env.example`, `PROGRESS.md`).
@@ -23,4 +23,4 @@
 - `2026-11-30 15:29 IST` — Added auth routes, RBAC/Zod/Multer/rate-limit middleware, `ragClient.js` + `/contracts/fixtures/rag-*.json` + `tests/ragAndMiddleware.test.js`.
 - `2026-11-30 15:32 IST` — Added `policyLifecycleService`, `caseService`, and all route groups (`public`, `internal`, `admin`, `customer`, `manager`).
 - `2026-11-30 15:35 IST` — Added `app.js`, `index.js`, `cronJobs.js`, `seed.js`, and `tests/trackingAndContracts.test.js`.
-- `2026-11-30 15:37 IST` — Verified `tests/engines.test.js` (7/7 pass) and `node --check` on all `.js` files (`ALL_JS_SYNTAX_OK`). `npm install` blocked by `ECONNRESET` to `registry.npmjs.org` in sandbox; run `npm install && npm test && npm run seed` locally.
+- `2026-11-30 16:29 IST` — Deps installed (`node_modules`); `npm test` (16/16 pass), `npm run seed` (4 users, 1 workflow, 10 apps), and live Mongo+Express E2E smoke test all passed (`RAG_MODE=mock`).
