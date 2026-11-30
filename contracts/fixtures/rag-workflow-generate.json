@@ -1,0 +1,159 @@
+{
+  "jobId": "job_mock_wf_001",
+  "type": "workflow_generate",
+  "status": "succeeded",
+  "progress": 100,
+  "result": {
+    "policyId": "000000000000000000000001",
+    "policyVersion": 1,
+    "workflow": {
+      "name": "Broadband onboarding",
+      "category": "onboarding",
+      "stages": [
+        {
+          "key": "application_received",
+          "order": 1,
+          "name": "Application received",
+          "customerDescription": "We have received your broadband application and are preparing it for checks.",
+          "ownerType": "system",
+          "slaHours": 24,
+          "isTerminal": false,
+          "requiredDocuments": [],
+          "commonBlockers": [],
+          "customerNextAction": null,
+          "exitCriteria": "Application details validated and queued for identity review.",
+          "sourceRefs": [
+            {
+              "policyId": "000000000000000000000001",
+              "policyVersion": 1,
+              "chunkId": "pol001-v1-c001",
+              "title": "Broadband Onboarding Policy",
+              "page": 1,
+              "section": "Application Intake",
+              "snippet": "All new broadband applications are logged and queued within 24 hours."
+            }
+          ]
+        },
+        {
+          "key": "identity_review",
+          "order": 2,
+          "name": "Identity review",
+          "customerDescription": "We verify your identity and address details against your documents.",
+          "ownerType": "provider",
+          "slaHours": 48,
+          "isTerminal": false,
+          "requiredDocuments": [
+            {
+              "key": "proof_of_address",
+              "label": "Proof of address",
+              "description": "Utility bill or bank statement dated within the last 3 months."
+            }
+          ],
+          "commonBlockers": [
+            {
+              "code": "ID_UNREADABLE",
+              "label": "ID image unreadable",
+              "customerMessage": "The document we received is too blurry to read. Please upload a clearer copy.",
+              "typicalResolutionHours": 24
+            }
+          ],
+          "customerNextAction": "Upload a valid proof of address document.",
+          "exitCriteria": "Identity and address verified.",
+          "sourceRefs": [
+            {
+              "policyId": "000000000000000000000001",
+              "policyVersion": 1,
+              "chunkId": "pol001-v1-c002",
+              "title": "Broadband Onboarding Policy",
+              "page": 2,
+              "section": "Identity Verification",
+              "snippet": "Applicants must provide proof of address dated within 3 months. Review takes up to 48 hours."
+            }
+          ]
+        },
+        {
+          "key": "approved",
+          "order": 3,
+          "name": "Approved",
+          "customerDescription": "Your application has passed checks and is approved for broadband installation.",
+          "ownerType": "provider",
+          "slaHours": 24,
+          "isTerminal": false,
+          "requiredDocuments": [],
+          "commonBlockers": [],
+          "customerNextAction": null,
+          "exitCriteria": "Line provisioning slot scheduled.",
+          "sourceRefs": [
+            {
+              "policyId": "000000000000000000000001",
+              "policyVersion": 1,
+              "chunkId": "pol001-v1-c003",
+              "title": "Broadband Onboarding Policy",
+              "page": 3,
+              "section": "Approval",
+              "snippet": "Approved applications move to provisioning within 24 hours."
+            }
+          ]
+        },
+        {
+          "key": "service_setup",
+          "order": 4,
+          "name": "Service setup",
+          "customerDescription": "Our engineers are configuring your broadband line and preparing your router.",
+          "ownerType": "provider",
+          "slaHours": 72,
+          "isTerminal": false,
+          "requiredDocuments": [],
+          "commonBlockers": [
+            {
+              "code": "LINE_FAULT",
+              "label": "External line check needed",
+              "customerMessage": "An engineer needs to inspect the street cabinet before activation.",
+              "typicalResolutionHours": 48
+            }
+          ],
+          "customerNextAction": null,
+          "exitCriteria": "Line activated and router connected.",
+          "sourceRefs": [
+            {
+              "policyId": "000000000000000000000001",
+              "policyVersion": 1,
+              "chunkId": "pol001-v1-c004",
+              "title": "Broadband Onboarding Policy",
+              "page": 4,
+              "section": "Provisioning",
+              "snippet": "Standard line provisioning and router activation completes within 72 hours."
+            }
+          ]
+        },
+        {
+          "key": "active",
+          "order": 5,
+          "name": "Active",
+          "customerDescription": "Your broadband service is active and ready to use.",
+          "ownerType": "system",
+          "slaHours": null,
+          "isTerminal": true,
+          "requiredDocuments": [],
+          "commonBlockers": [],
+          "customerNextAction": null,
+          "exitCriteria": "Service live.",
+          "sourceRefs": [
+            {
+              "policyId": "000000000000000000000001",
+              "policyVersion": 1,
+              "chunkId": "pol001-v1-c005",
+              "title": "Broadband Onboarding Policy",
+              "page": 5,
+              "section": "Activation",
+              "snippet": "Once activated, the customer receives confirmation and billing starts."
+            }
+          ]
+        }
+      ]
+    },
+    "warnings": [],
+    "confidence": 0.9
+  },
+  "error": null
+}

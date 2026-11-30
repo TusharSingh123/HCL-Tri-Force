@@ -8,8 +8,8 @@
 - [x] Branch `feature/backend-server`, `server/package.json`, `.gitignore`, `.env.example`
 - [x] Config, shared response/error helpers, and 12 Mongoose models
 - [x] Deterministic engines: stuck, ETA, workflow publish validator + unit tests
-- [ ] Auth (JWT access/refresh, bcrypt), RBAC middleware, Zod validation, Multer uploads, rate limits
-- [ ] `ragClient.js` (live + `RAG_MODE=mock` + fallbacks) & `/contracts/fixtures/rag-*.json`
+- [x] Auth (JWT access/refresh, bcrypt), RBAC middleware, Zod validation, Multer uploads, rate limits
+- [x] `ragClient.js` (live + `RAG_MODE=mock` + fallbacks) & `/contracts/fixtures/rag-*.json`
 - [ ] Admin routes (`/admin/policies`, `/admin/workflows`, `/admin/users`, `/admin/audit-logs`)
 - [ ] Customer routes (`/customer/applications`, tracking, events, actions, docs, chat, notifications)
 - [ ] Manager routes (`/manager/dashboard/stats`, applications, transitions, blockers, ETA, docs, messages, notes, summaries)
@@ -19,4 +19,5 @@
 
 ## Status History (Compact, ~5m milestones)
 - `2026-11-30 15:22 IST` — Created `feature/backend-server`; scaffolded `server/` (`package.json`, `.gitignore`, `.env.example`, `PROGRESS.md`).
-- `2026-11-30 15:26 IST` — Added `env.js`, error/response envelopes, 12 Mongoose models, stuck/ETA/workflow-validator engines + `tests/engines.test.js`. Next: auth/middleware + `ragClient.js` + mock fixtures.
+- `2026-11-30 15:26 IST` — Added `env.js`, error/response envelopes, 12 Mongoose models, stuck/ETA/workflow-validator engines + `tests/engines.test.js`.
+- `2026-11-30 15:29 IST` — Added auth routes, RBAC/Zod/Multer/rate-limit middleware, `ragClient.js` + `/contracts/fixtures/rag-*.json` + `tests/ragAndMiddleware.test.js`. Next: shared case lifecycle service + all API routes.
