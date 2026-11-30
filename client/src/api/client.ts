@@ -1375,10 +1375,14 @@ export const api = {
     stageKey?: string[];
   }): Promise<SummaryReport> {
     if (isMock()) return (await mockEngine.generateSummary('portfolio')).summary;
-    const res = await http.post<ApiSuccess<{ summary: SummaryReport }>>('/manager/summaries', {
-      scope: 'portfolio',
-      filters: filters ?? { stuck: true },
-    });
+    const res = await http.post<ApiSuccess<{ summary: SummaryReport }>>(
+      '/manager/summaries',
+      {
+        scope: 'portfolio',
+        filters: filters ?? { stuck: true },
+      },
+      { timeout: 95000 },
+    );
     return res.data.data.summary;
   },
 
@@ -1386,6 +1390,8 @@ export const api = {
     if (isMock()) return (await mockEngine.generateSummary('application', id)).summary;
     const res = await http.post<ApiSuccess<{ summary: SummaryReport }>>(
       `/manager/applications/${id}/summary`,
+      {},
+      { timeout: 95000 },
     );
     return res.data.data.summary;
   },
