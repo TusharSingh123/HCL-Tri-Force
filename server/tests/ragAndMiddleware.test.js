@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ragClient, buildExplainFallback, buildChatFallback } from '../src/services/ragClient.js';
+import { env } from '../src/config/env.js';
 import { requireRole, requireServiceKey } from '../src/middleware/auth.js';
 import { validate } from '../src/middleware/validate.js';
 import { z } from 'zod';
@@ -26,24 +27,30 @@ describe('ragClient & fallbacks', () => {
   });
 
   it('filters out unknown applicationIds in generateSummary (mock mode)', async () => {
-    const res = await ragClient.generateSummary({
-      scope: 'portfolio',
-      policyScope: [],
-      cases: [
-        {
-          applicationId: 'app-1',
-          applicationNumber: 'APP-2026-000001',
-          customerFirstName: 'Asha',
-          stage: { key: 'identity_review', name: 'Identity review', slaHours: 48, ownerType: 'provider' },
-          health: { isStuck: true, severity: 'high', ownerOfDelay: 'provider', reasonCodes: ['SLA_EXCEEDED'], elapsedHours: 100 },
-          blocker: null,
-          openActions: [],
-          recentEvents: [],
-        },
-      ],
-    });
-    assert.ok(res.issues.every((i) => i.applicationId === 'app-1'));
-    assert.ok(res.customerDrafts.every((d) => d.applicationId === 'app-1'));
+    const prevMode = env.ragMode;
+    env.ragMode = 'mock';
+    try {
+      const res = await ragClient.generateSummary({
+        scope: 'portfolio',
+        policyScope: [],
+        cases: [
+          {
+            applicationId: 'app-1',
+            applicationNumber: 'APP-2026-000001',
+            customerFirstName: 'Asha',
+            stage: { key: 'identity_review', name: 'Identity review', slaHours: 48, ownerType: 'provider' },
+            health: { isStuck: true, severity: 'high', ownerOfDelay: 'provider', reasonCodes: ['SLA_EXCEEDED'], elapsedHours: 100 },
+            blocker: null,
+            openActions: [],
+            recentEvents: [],
+          },
+        ],
+      });
+      assert.ok(res.issues.every((i) => i.applicationId === 'app-1'));
+      assert.ok(res.customerDrafts.every((d) => d.applicationId === 'app-1'));
+    } finally {
+      env.ragMode = prevMode;
+    }
   });
 });
 

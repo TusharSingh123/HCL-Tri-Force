@@ -24,3 +24,4 @@
 - `2026-11-30 15:32 IST` — Added `policyLifecycleService`, `caseService`, and all route groups (`public`, `internal`, `admin`, `customer`, `manager`).
 - `2026-11-30 15:35 IST` — Added `app.js`, `index.js`, `cronJobs.js`, `seed.js`, and `tests/trackingAndContracts.test.js`.
 - `2026-11-30 16:29 IST` — Deps installed (`node_modules`); `npm test` (16/16 pass), `npm run seed` (4 users, 1 workflow, 10 apps), and live Mongo+Express E2E smoke test all passed (`RAG_MODE=mock`).
+- `2026-11-30 19:05 IST` — Integrated `client` + `server` + `rag-service` live (`Groq` + local tracker docs); fixed `ragJobId` race, empty-summary guard, Qdrant timeout, and LLM schema prompt (`16/16` server, `8/8` pytest, `6/6` client pass).

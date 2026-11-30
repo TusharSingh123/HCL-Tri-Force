@@ -122,8 +122,9 @@ router.post(
         title: policy.title,
         category: policy.category,
       });
+      // Atomic $set avoids clobbering fast async RAG callbacks with stale policy.status.
+      await Policy.updateOne({ _id: policy._id }, { $set: { ragJobId: jobId } });
       policy.ragJobId = jobId;
-      await policy.save();
 
       if (env.ragMode === 'mock') {
         setImmediate(() => reconcilePolicyJob(policy._id).catch(() => {}));

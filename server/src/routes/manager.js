@@ -710,8 +710,20 @@ async function createSummaryRecord({ scope, applicationId = null, filters = {}, 
   const wfMap = new Map(workflows.map((w) => [String(w._id), w]));
 
   const stats = computePortfolioStats(apps, wfMap);
-  const { cases, policyScope } = await buildSummaryCasesPayload(apps, wfMap);
-  const ragContent = await ragClient.generateSummary({ scope, policyScope, cases });
+  const ragContent =
+    apps.length === 0
+      ? {
+          headline: '0 matching cases found for the selected filters.',
+          overview: 'No active applications matched the summary criteria.',
+          patterns: [],
+          issues: [],
+          customerDrafts: [],
+          confidence: 1,
+        }
+      : await (async () => {
+          const { cases, policyScope } = await buildSummaryCasesPayload(apps, wfMap);
+          return ragClient.generateSummary({ scope, policyScope, cases });
+        })();
 
   return Summary.create({
     scope,
