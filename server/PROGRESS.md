@@ -10,14 +10,15 @@
 - [x] Deterministic engines: stuck, ETA, workflow publish validator + unit tests
 - [x] Auth (JWT access/refresh, bcrypt), RBAC middleware, Zod validation, Multer uploads, rate limits
 - [x] `ragClient.js` (live + `RAG_MODE=mock` + fallbacks) & `/contracts/fixtures/rag-*.json`
-- [ ] Admin routes (`/admin/policies`, `/admin/workflows`, `/admin/users`, `/admin/audit-logs`)
-- [ ] Customer routes (`/customer/applications`, tracking, events, actions, docs, chat, notifications)
-- [ ] Manager routes (`/manager/dashboard/stats`, applications, transitions, blockers, ETA, docs, messages, notes, summaries)
-- [ ] Public (`/config/public`, `/health`) & Internal (`/internal/rag/callback`) routes
+- [x] Admin routes (`/admin/policies`, `/admin/workflows`, `/admin/users`, `/admin/audit-logs`)
+- [x] Customer routes (`/customer/applications`, tracking, events, actions, docs, chat, notifications)
+- [x] Manager routes (`/manager/dashboard/stats`, applications, transitions, blockers, ETA, docs, messages, notes, summaries)
+- [x] Public (`/config/public`, `/health`) & Internal (`/internal/rag/callback`) routes
 - [ ] Cron jobs (`stuckEvaluator`, `overdueActions`, `explanationRefresh`, `policyJobReconciler`)
 - [ ] Seed script (`npm run seed`) & full verification tests
 
 ## Status History (Compact, ~5m milestones)
 - `2026-11-30 15:22 IST` — Created `feature/backend-server`; scaffolded `server/` (`package.json`, `.gitignore`, `.env.example`, `PROGRESS.md`).
 - `2026-11-30 15:26 IST` — Added `env.js`, error/response envelopes, 12 Mongoose models, stuck/ETA/workflow-validator engines + `tests/engines.test.js`.
-- `2026-11-30 15:29 IST` — Added auth routes, RBAC/Zod/Multer/rate-limit middleware, `ragClient.js` + `/contracts/fixtures/rag-*.json` + `tests/ragAndMiddleware.test.js`. Next: shared case lifecycle service + all API routes.
+- `2026-11-30 15:29 IST` — Added auth routes, RBAC/Zod/Multer/rate-limit middleware, `ragClient.js` + `/contracts/fixtures/rag-*.json` + `tests/ragAndMiddleware.test.js`.
+- `2026-11-30 15:32 IST` — Added `policyLifecycleService`, `caseService`, and all route groups (`public`, `internal`, `admin`, `customer`, `manager`). Next: Express app entry, cron jobs, seed script, API/contract tests.
