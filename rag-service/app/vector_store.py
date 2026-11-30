@@ -29,6 +29,8 @@ class PolicyVectorStore:
             self.client = QdrantClient(
                 url=self.settings.QDRANT_URL,
                 api_key=self.settings.QDRANT_API_KEY or None,
+                timeout=30,
+                check_compatibility=False,
             )
         else:
             os.makedirs(self.settings.QDRANT_PATH, exist_ok=True)
