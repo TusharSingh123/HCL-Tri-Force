@@ -6,8 +6,8 @@
 
 ## Module Checklist
 - [x] Branch `feature/backend-server`, `server/package.json`, `.gitignore`, `.env.example`
-- [ ] Config, shared response/error helpers, and 12 Mongoose models
-- [ ] Deterministic engines: stuck, ETA, workflow publish validator + unit tests
+- [x] Config, shared response/error helpers, and 12 Mongoose models
+- [x] Deterministic engines: stuck, ETA, workflow publish validator + unit tests
 - [ ] Auth (JWT access/refresh, bcrypt), RBAC middleware, Zod validation, Multer uploads, rate limits
 - [ ] `ragClient.js` (live + `RAG_MODE=mock` + fallbacks) & `/contracts/fixtures/rag-*.json`
 - [ ] Admin routes (`/admin/policies`, `/admin/workflows`, `/admin/users`, `/admin/audit-logs`)
@@ -18,4 +18,5 @@
 - [ ] Seed script (`npm run seed`) & full verification tests
 
 ## Status History (Compact, ~5m milestones)
-- `2026-11-30 15:22 IST` — Created `feature/backend-server`; scaffolded `server/` (`package.json`, `.gitignore`, `.env.example`, `PROGRESS.md`). Next: install deps, add config/models/engines.
+- `2026-11-30 15:22 IST` — Created `feature/backend-server`; scaffolded `server/` (`package.json`, `.gitignore`, `.env.example`, `PROGRESS.md`).
+- `2026-11-30 15:26 IST` — Added `env.js`, error/response envelopes, 12 Mongoose models, stuck/ETA/workflow-validator engines + `tests/engines.test.js`. Next: auth/middleware + `ragClient.js` + mock fixtures.
