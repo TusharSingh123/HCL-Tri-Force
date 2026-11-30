@@ -1,0 +1,21 @@
+# Backend Progress & Handoff Status
+
+- **Branch:** `feature/backend-server`
+- **Scope:** `/server` + `/contracts/fixtures` (mock RAG + sample policy)
+- **Next Action on Resume:** Check unchecked items below and run `cd server && npm test`.
+
+## Module Checklist
+- [x] Branch `feature/backend-server`, `server/package.json`, `.gitignore`, `.env.example`
+- [ ] Config, shared response/error helpers, and 12 Mongoose models
+- [ ] Deterministic engines: stuck, ETA, workflow publish validator + unit tests
+- [ ] Auth (JWT access/refresh, bcrypt), RBAC middleware, Zod validation, Multer uploads, rate limits
+- [ ] `ragClient.js` (live + `RAG_MODE=mock` + fallbacks) & `/contracts/fixtures/rag-*.json`
+- [ ] Admin routes (`/admin/policies`, `/admin/workflows`, `/admin/users`, `/admin/audit-logs`)
+- [ ] Customer routes (`/customer/applications`, tracking, events, actions, docs, chat, notifications)
+- [ ] Manager routes (`/manager/dashboard/stats`, applications, transitions, blockers, ETA, docs, messages, notes, summaries)
+- [ ] Public (`/config/public`, `/health`) & Internal (`/internal/rag/callback`) routes
+- [ ] Cron jobs (`stuckEvaluator`, `overdueActions`, `explanationRefresh`, `policyJobReconciler`)
+- [ ] Seed script (`npm run seed`) & full verification tests
+
+## Status History (Compact, ~5m milestones)
+- `2026-11-30 15:22 IST` — Created `feature/backend-server`; scaffolded `server/` (`package.json`, `.gitignore`, `.env.example`, `PROGRESS.md`). Next: install deps, add config/models/engines.
