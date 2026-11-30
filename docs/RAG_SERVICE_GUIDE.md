@@ -1,6 +1,6 @@
 # RAG Microservice Guide (`/rag-service`)
 
-Concise implementation reference for Python 3.11 + FastAPI + Pydantic v2 + ChromaDB + `sentence-transformers`. Full schemas: [PROJECT_SPEC.md](./PROJECT_SPEC.md) (Sections 7, 8).
+Concise implementation reference for Python 3.11+ + FastAPI + Pydantic v2 + LangChain + Qdrant + `sentence-transformers`. Full schemas: [PROJECT_SPEC.md](./PROJECT_SPEC.md) (Sections 7, 8).
 
 ## 1. Boundaries & Guardrails (Non-Negotiable)
 
@@ -15,7 +15,7 @@ Concise implementation reference for Python 3.11 + FastAPI + Pydantic v2 + Chrom
 | Endpoint | Mode | Purpose |
 | :--- | :--- | :--- |
 | `GET /health` | Sync | `{ status: "ok", vectorStore: "up", llm: "configured" }` |
-| `POST /v1/policies/ingest` | Async `202` | Parse (PyMuPDF / `python-docx` / txt / md; reject `<200` chars with `422 PARSE_FAILED`), chunk (500–800 tokens, 100 overlap, `pol<id>-v<ver>-c<idx>`), embed (`all-MiniLM-L6-v2`), upsert Chroma `policies` collection, notify backend callback. |
+| `POST /v1/policies/ingest` | Async `202` | Parse (PyMuPDF / `python-docx` / txt / md; reject `<200` chars with `422 PARSE_FAILED`), chunk via LangChain (500–800 tokens, 100 overlap, `pol<id>-v<ver>-c<idx>`), embed (`all-MiniLM-L6-v2`), upsert Qdrant `policies` collection, notify backend callback. |
 | `GET /v1/jobs/{jobId}` | Sync | Job status (`queued|running|succeeded|failed`), `progress`, `result`, `error`. |
 | `DELETE /v1/policies/{policyId}` | Sync | Remove all chunk versions for `policyId`. |
 | `POST /v1/policies/search` | Sync | Cosine search filtered by `policyScope` (debug/tests). |

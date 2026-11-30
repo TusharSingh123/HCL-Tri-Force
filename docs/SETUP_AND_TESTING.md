@@ -2,10 +2,10 @@
 
 Concise environment, seed, and verification guide. Full checklist: [PROJECT_SPEC.md](./PROJECT_SPEC.md) (Sections 11, 12, 13).
 
-## 1. Environment Variables (Never Commit `.env`, Uploads, or `chroma_data`)
+## 1. Environment Variables (Never Commit `.env`, Uploads, or `qdrant_data`)
 
 - **`server/.env`:** `NODE_ENV=development`, `PORT=5000`, `CLIENT_URL=http://localhost:5173`, `MONGO_URI=mongodb://localhost:27017/apptrack`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `ACCESS_TOKEN_TTL=1h`, `REFRESH_TOKEN_TTL=7d`, `RAG_BASE_URL=http://localhost:8000/v1`, `RAG_MODE=live` (`live | mock`), `SERVICE_API_KEY=dev-service-key`, `BACKEND_URL=http://localhost:5000`, `STORAGE_DIR=./storage`, `IDLE_DAYS=3`, `ACTION_DUE_HOURS=72`, `STUCK_CRON_MINUTES=15`, `SUPPORT_EMAIL`, `SUPPORT_PHONE`, `SUPPORT_HOURS`.
-- **`rag-service/.env`:** `SERVICE_API_KEY=dev-service-key`, `BACKEND_CALLBACK_URL=http://localhost:5000/internal/rag/callback`, `LLM_PROVIDER=anthropic`, `LLM_MODEL=claude-sonnet-5-5`, `ANTHROPIC_API_KEY`, `EMBEDDING_MODEL=all-MiniLM-L6-v2`, `CHROMA_PATH=./chroma_data`, `TOP_K=6`, `MIN_SIMILARITY=0.35`, `CONFIDENCE_THRESHOLD=0.5`, `MAX_UPLOAD_MB=10`.
+- **`rag-service/.env`:** `SERVICE_API_KEY=dev-service-key`, `BACKEND_CALLBACK_URL=http://localhost:5000/internal/rag/callback`, `LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-120b`, `GROQ_API_KEY`, `EMBEDDING_MODEL=all-MiniLM-L6-v2`, `QDRANT_PATH=./qdrant_data`, `QDRANT_URL=`, `QDRANT_API_KEY=`, `TOP_K=6`, `MIN_SIMILARITY=0.35`, `CONFIDENCE_THRESHOLD=0.5`, `MAX_UPLOAD_MB=10`.
 - **`client/.env`:** `VITE_API_BASE_URL=http://localhost:5000/api/v1`.
 
 ## 2. Seed Data (`npm run seed` in `/server`)

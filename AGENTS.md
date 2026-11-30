@@ -10,7 +10,7 @@ Workspace instructions for developers and LLM assistants working on the **Policy
 4. **No invented facts & strict grounding:** AI outputs must only state dates, numbers, and reasons present in the input or retrieved policy chunks, with citations.
 5. **Internal RAG boundary:** `/client` never calls `/rag-service`. Only `server/src/services/ragClient.js` calls `/v1/*` with `X-Service-Key`.
 6. **Human-in-the-loop:** Generated workflows stay `draft` until an `admin` publishes; AI customer message drafts require `manager` review before sending.
-7. **Secrets & data:** Never commit `.env`, uploaded files, or `chroma_data`. Never pass PII (`email`, `phone`, `address`) or other customers' data to `/rag-service`.
+7. **Secrets & data:** Never commit `.env`, uploaded files, or `qdrant_data`. Never pass PII (`email`, `phone`, `address`) or other customers' data to `/rag-service`.
 
 ## Documentation Map (Read According to Need)
 
@@ -27,6 +27,6 @@ Workspace instructions for developers and LLM assistants working on the **Policy
 
 - `/client` — React 18 + Vite UI (`VITE_API_BASE_URL`)
 - `/server` — Node 20 + Express + Mongoose backend (`/api/v1`)
-- `/rag-service` — Python 3.11 + FastAPI + ChromaDB microservice (`/v1`)
+- `/rag-service` — Python 3.11+ + FastAPI + LangChain + Qdrant microservice (`/v1`)
 - `/contracts` — `openapi.backend.yaml`, `openapi.rag.yaml`, `fixtures/*.json`
 - `/docs` — Specification and service guides (above)

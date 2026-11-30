@@ -48,7 +48,7 @@ This platform lets the company upload its own policy documents. A separate Pytho
                                                  └──────────┘│ - parse + chunk + embed  │
                                                              │ - workflow generation    │
                                                              │ - explain / chat / summary│
-                                                             │ - Chroma vector store    │
+                                                             │ - Qdrant + LangChain     │
                                                              └──────────┬───────────────┘
                                                                         ▼
                                                                   LLM provider API
@@ -58,7 +58,7 @@ This platform lets the company upload its own policy documents. A separate Pytho
 | :--- | :--- | :--- | :--- |
 | `client` | React 18, Vite, React Router, TanStack Query, Axios, Tailwind | 5173 | UI only. No business rules. |
 | `server` | Node 20, Express, Mongoose, Zod (validation), JWT, Multer, node-cron | 5000 | All business logic, DB, auth, file storage, calls RAG. |
-| `rag-service` | Python 3.11, FastAPI, Pydantic v2, ChromaDB, sentence-transformers, PyMuPDF, python-docx | 8000 | Ingestion, retrieval, LLM calls. No access to MongoDB. Stateless except the vector store and job table. |
+| `rag-service` | Python 3.11+, FastAPI, Pydantic v2, LangChain, Qdrant, sentence-transformers, PyMuPDF, python-docx | 8000 | Ingestion, retrieval, LLM calls. No access to MongoDB. Stateless except the vector store and job table. |
 | `MongoDB` | MongoDB 7 | 27017 | All application data. |
 
 ### 2.1 Repository layout (monorepo)
@@ -688,7 +688,7 @@ Pipeline:
 2. Chunk: heading-aware splitting, target 500–800 tokens, 100-token overlap. Never split a table row/list item across chunks if avoidable.
 3. Metadata per chunk: `{ policyId, policyVersion, chunkId, title, category, page, section, chunkIndex }`. `chunkId` format: `pol<policyId>-v<policyVersion>-c<index padded to 3>`.
 4. Embed: `sentence-transformers` (`EMBEDDING_MODEL`, default `all-MiniLM-L6-v2`).
-5. Store: Chroma collection `policies`. Re-ingesting the same `policyId` + `policyVersion` replaces its vectors.
+5. Store: Qdrant collection `policies`. Re-ingesting the same `policyId` + `policyVersion` replaces its vectors.
 
 - `GET /v1/jobs/{jobId}` → `{ "jobId", "type", "status": "queued|running|succeeded|failed", "progress": 0-100, "result": {...}|null, "error": {...}|null }`
 - `DELETE /v1/policies/{policyId}` → `{ "deleted": true, "removedChunks": 42 }` (all versions).
@@ -874,7 +874,7 @@ Rules:
 
 | Item | Default |
 | :--- | :--- |
-| LLM | Configurable via `LLM_PROVIDER` / `LLM_MODEL` (e.g. Anthropic Claude). `temperature` 0–0.2. |
+| LLM | Configurable via `LLM_PROVIDER` / `LLM_MODEL` (default Groq `openai/gpt-oss-120b`). `temperature` 0–0.2. |
 | Output format | Structured JSON validated with Pydantic; 1 retry with the validation error appended. |
 | Retrieval | Cosine similarity, `TOP_K=6`, `MIN_SIMILARITY=0.35`, filtered by `policyScope` metadata. |
 | Confidence | Combine retrieval score and model self-assessment; clamp 0–1. Return a number, never `null`. |
@@ -974,11 +974,13 @@ SUPPORT_HOURS=Mon-Fri 9:00-18:00
 ```env
 SERVICE_API_KEY=dev-service-key
 BACKEND_CALLBACK_URL=http://localhost:5000/internal/rag/callback
-LLM_PROVIDER=anthropic
-LLM_MODEL=claude-sonnet-5-5
-ANTHROPIC_API_KEY=
+LLM_PROVIDER=groq
+LLM_MODEL=openai/gpt-oss-120b
+GROQ_API_KEY=
 EMBEDDING_MODEL=all-MiniLM-L6-v2
-CHROMA_PATH=./chroma_data
+QDRANT_PATH=./qdrant_data
+QDRANT_URL=
+QDRANT_API_KEY=
 TOP_K=6
 MIN_SIMILARITY=0.35
 CONFIDENCE_THRESHOLD=0.5
@@ -1027,7 +1029,7 @@ VITE_API_BASE_URL=http://localhost:5000/api/v1
 - Changing a contract: PR touching this file + `/contracts` first, tagged with the owners of both sides.
 - Branches: `feature/<area>-<short-name>`; PR needs one review from another service owner when it touches a contract.
 - Commits: conventional commits (`feat:`, `fix:`, `docs:`).
-- Never commit `.env`, uploaded files, or `chroma_data`.
+- Never commit `.env`, uploaded files, or `qdrant_data`.
 - If you are an LLM assistant working in one of the workspaces: read this file fully before generating code, stay inside your service's directory, do not rename fields, and ask the human to update this document if you think the contract must change.
 
 ---
@@ -1042,5 +1044,5 @@ VITE_API_BASE_URL=http://localhost:5000/api/v1
 | 4 | Email/SMS notifications | Out of scope; in-app only. |
 | 5 | Real-time updates | Polling (30 s). SSE/WebSocket later. |
 | 6 | Scanned PDFs (OCR) | Not supported; ingest returns `PARSE_FAILED`. |
-| 7 | Vector DB | Chroma for the hackathon; swap-able behind `vector_store.py`. |
+| 7 | Vector DB | Qdrant (local path or URL) via LangChain; swap-able behind `vector_store.py`. |
 | 8 | Support contact | Static values from `/config/public`; no ticketing integration. |
