@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     MIN_SIMILARITY: float = 0.35
     CONFIDENCE_THRESHOLD: float = 0.5
     MAX_UPLOAD_MB: int = 10
+    USE_LOCAL_TRACKERS: bool = False
 
 
 @lru_cache

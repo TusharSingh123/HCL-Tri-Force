@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import time
 from typing import Any
@@ -74,10 +75,10 @@ def create_app(
     ) -> None:
         jobs.update(job_id, "running", 20)
         try:
-            sections, page_count = parse_document(content, ext)
+            sections, page_count = await asyncio.to_thread(parse_document, content, ext)
             jobs.update(job_id, "running", 50)
-            docs = chunk_sections(sections, policy_id, policy_version, title, category)
-            chunk_count = vec_store.upsert_policy_chunks(policy_id, policy_version, docs)
+            docs = await asyncio.to_thread(chunk_sections, sections, policy_id, policy_version, title, category)
+            chunk_count = await asyncio.to_thread(vec_store.upsert_policy_chunks, policy_id, policy_version, docs)
             result = {"chunkCount": chunk_count, "pageCount": page_count, "warnings": []}
             jobs.update(job_id, "succeeded", 100, result=result)
             await send_callback(job_id, "ingest", policy_id, policy_version, "succeeded", result=result)
@@ -93,7 +94,7 @@ def create_app(
     async def _workflow_task(job_id: str, req: WorkflowGenerateRequest) -> None:
         jobs.update(job_id, "running", 25)
         try:
-            res = run_workflow_generate(req, vec_store, llm_client)
+            res = await asyncio.to_thread(run_workflow_generate, req, vec_store, llm_client)
             result = res.model_dump()
             jobs.update(job_id, "succeeded", 100, result=result)
             await send_callback(job_id, "workflow_generate", req.policyId, req.policyVersion, "succeeded", result=result)
@@ -150,7 +151,7 @@ def create_app(
     @app.post("/v1/applications/explain", response_model=ExplainResponse, dependencies=[Depends(require_service_key)])
     async def explain_application(req: ExplainRequest) -> ExplainResponse:
         t0 = time.perf_counter()
-        res = run_explain(req, vec_store, llm_client, cfg)
+        res = await asyncio.to_thread(run_explain, req, vec_store, llm_client, cfg)
         logger.info(
             "requestId=%s endpoint=/v1/applications/explain latencyMs=%.1f chunkIds=%s confidence=%.3f",
             uuid.uuid4().hex[:10],
@@ -163,7 +164,7 @@ def create_app(
     @app.post("/v1/chat/ask", response_model=ChatResponse, dependencies=[Depends(require_service_key)])
     async def ask_chat(req: ChatRequest) -> ChatResponse:
         t0 = time.perf_counter()
-        res = run_chat(req, vec_store, llm_client, cfg)
+        res = await asyncio.to_thread(run_chat, req, vec_store, llm_client, cfg)
         logger.info(
             "requestId=%s endpoint=/v1/chat/ask latencyMs=%.1f chunkIds=%s confidence=%.3f",
             uuid.uuid4().hex[:10],
@@ -176,7 +177,7 @@ def create_app(
     @app.post("/v1/summaries/generate", response_model=SummaryResponse, dependencies=[Depends(require_service_key)])
     async def generate_summary(req: SummaryRequest) -> SummaryResponse:
         t0 = time.perf_counter()
-        res = run_summary(req, vec_store, llm_client, cfg)
+        res = await asyncio.to_thread(run_summary, req, vec_store, llm_client, cfg)
         logger.info(
             "requestId=%s endpoint=/v1/summaries/generate latencyMs=%.1f confidence=%.3f",
             uuid.uuid4().hex[:10],

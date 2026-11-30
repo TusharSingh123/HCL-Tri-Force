@@ -48,7 +48,7 @@ def invoke_structured(
     if llm is None:
         raise ServiceError(502, "LLM_FAILED", "LLM provider is not configured")
 
-    schema_json = json.dumps(schema_cls.model_json_schema())
+    schema_json = json.dumps(schema_cls.model_json_schema(), separators=(",", ":"))
     full_user_prompt = (
         f"{user_prompt}\n\n"
         f"You MUST return ONLY a single valid JSON object conforming strictly to this JSON Schema "

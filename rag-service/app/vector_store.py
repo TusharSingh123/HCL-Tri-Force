@@ -1,4 +1,6 @@
 import os
+from pathlib import Path
+import re
 import uuid
 from typing import Any
 from langchain_core.documents import Document
@@ -23,8 +25,14 @@ class PolicyVectorStore:
         embeddings: Embeddings | None = None,
     ):
         self.settings = settings or get_settings()
+        self._local_mode = client is None and self.settings.USE_LOCAL_TRACKERS
+        self._local_chunks: list[dict[str, Any]] = []
         if client is not None:
             self.client = client
+        elif self._local_mode:
+            # Fast in-process Qdrant + local tracker docs avoid remote Qdrant Cloud latency.
+            self.client = QdrantClient(":memory:")
+            self._seed_local_tracker_docs()
         elif self.settings.QDRANT_URL:
             self.client = QdrantClient(
                 url=self.settings.QDRANT_URL,
@@ -36,6 +44,19 @@ class PolicyVectorStore:
             os.makedirs(self.settings.QDRANT_PATH, exist_ok=True)
             self.client = QdrantClient(path=self.settings.QDRANT_PATH)
         self._embeddings = embeddings
+
+    def _seed_local_tracker_docs(self) -> None:
+        from app.ingestion import chunk_sections, parse_document
+
+        data_dir = Path(__file__).resolve().parents[1] / "data"
+        if not data_dir.exists():
+            return
+        for path in sorted(data_dir.glob("*.md")):
+            raw = path.read_bytes()
+            sections, _ = parse_document(raw, "md")
+            docs = chunk_sections(sections, policy_id="local_tracker", policy_version=1, title=path.stem.replace("_", " ").title(), category="onboarding")
+            for d in docs:
+                self._local_chunks.append({**d.metadata, "text": d.page_content})
 
     @property
     def embeddings(self) -> Embeddings:
@@ -74,6 +95,8 @@ class PolicyVectorStore:
         )
 
     def health_check(self) -> str:
+        if self._local_mode:
+            return "up"
         try:
             self.client.get_collections()
             return "up"
@@ -83,6 +106,13 @@ class PolicyVectorStore:
     def upsert_policy_chunks(self, policy_id: str, policy_version: int, docs: list[Document]) -> int:
         if not docs:
             return 0
+        if self._local_mode:
+            self._local_chunks = [
+                c for c in self._local_chunks if not (c["policyId"] == policy_id and c["policyVersion"] == policy_version)
+            ]
+            for d in docs:
+                self._local_chunks.append({**d.metadata, "text": d.page_content})
+            return len(docs)
         self._ensure_collection()
         self.client.delete(
             collection_name=COLLECTION_NAME,
@@ -98,6 +128,10 @@ class PolicyVectorStore:
         return len(docs)
 
     def delete_policy(self, policy_id: str) -> int:
+        if self._local_mode:
+            before = len(self._local_chunks)
+            self._local_chunks = [c for c in self._local_chunks if c["policyId"] != policy_id]
+            return before - len(self._local_chunks)
         if not self.client.collection_exists(COLLECTION_NAME):
             return 0
         flt = Filter(must=[FieldCondition(key="metadata.policyId", match=MatchValue(value=policy_id))])
@@ -108,6 +142,14 @@ class PolicyVectorStore:
         return removed
 
     def get_policy_chunks(self, policy_id: str, policy_version: int) -> list[dict[str, Any]]:
+        if self._local_mode:
+            chunks = [
+                dict(c) for c in self._local_chunks if c["policyId"] == policy_id and c["policyVersion"] == policy_version
+            ]
+            if not chunks:
+                raise ServiceError(404, "POLICY_NOT_FOUND", f"No vectors for policy {policy_id} v{policy_version}")
+            chunks.sort(key=lambda c: c["chunkIndex"])
+            return chunks
         if not self.client.collection_exists(COLLECTION_NAME):
             raise ServiceError(404, "POLICY_NOT_FOUND", f"No vectors for policy {policy_id} v{policy_version}")
         flt = Filter(
@@ -151,6 +193,22 @@ class PolicyVectorStore:
         policy_scope: list[dict[str, Any]] | None = None,
         top_k: int = 6,
     ) -> list[dict[str, Any]]:
+        if self._local_mode:
+            scoped = self._local_chunks
+            if policy_scope:
+                keys = {(item["policyId"], item["policyVersion"]) for item in policy_scope}
+                matched = [c for c in self._local_chunks if (c["policyId"], c["policyVersion"]) in keys]
+                # Fall back to preloaded local tracker docs when seeded apps lack uploaded Qdrant vectors.
+                scoped = matched if matched else [c for c in self._local_chunks if c["policyId"] == "local_tracker"]
+            q_tokens = set(re.findall(r"[a-z0-9_]+", query.lower()))
+            scored = []
+            for c in scoped:
+                c_tokens = set(re.findall(r"[a-z0-9_]+", c["text"].lower()))
+                overlap = len(q_tokens & c_tokens) / max(len(q_tokens), 1) if q_tokens else 0.5
+                score = round(min(0.95, 0.4 + 0.55 * overlap), 4)
+                scored.append({**c, "score": score})
+            scored.sort(key=lambda item: item["score"], reverse=True)
+            return scored[:top_k]
         if not self.client.collection_exists(COLLECTION_NAME):
             return []
         qdrant_filter = None

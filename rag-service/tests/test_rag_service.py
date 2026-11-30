@@ -522,7 +522,16 @@ def test_qdrant_cloud_url_and_api_key_wiring(monkeypatch):
         SERVICE_API_KEY="k",
         QDRANT_URL="https://example-cluster.cloud.qdrant.io:6333",
         QDRANT_API_KEY="qdrant-secret-key",
+        USE_LOCAL_TRACKERS=False,
     )
     PolicyVectorStore(settings=cfg, embeddings=DeterministicTestEmbeddings())
     assert captured["url"] == "https://example-cluster.cloud.qdrant.io:6333"
     assert captured["api_key"] == "qdrant-secret-key"
+
+
+def test_local_trackers_mode_seeds_and_searches():
+    cfg = Settings(SERVICE_API_KEY="k", USE_LOCAL_TRACKERS=True)
+    store = PolicyVectorStore(settings=cfg)
+    results = store.search("proof of address identity review", policy_scope=[{"policyId": "unseeded", "policyVersion": 1}], top_k=3)
+    assert len(results) >= 1
+    assert results[0]["policyId"] == "local_tracker"
