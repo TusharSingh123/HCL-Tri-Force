@@ -48,7 +48,13 @@ def invoke_structured(
     if llm is None:
         raise ServiceError(502, "LLM_FAILED", "LLM provider is not configured")
 
-    messages: list[Any] = [SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)]
+    schema_json = json.dumps(schema_cls.model_json_schema())
+    full_user_prompt = (
+        f"{user_prompt}\n\n"
+        f"You MUST return ONLY a single valid JSON object conforming strictly to this JSON Schema "
+        f"(use null instead of empty string for optional/nullable enums):\n{schema_json}"
+    )
+    messages: list[Any] = [SystemMessage(content=system_prompt), HumanMessage(content=full_user_prompt)]
     last_error: str = ""
 
     for attempt in range(2):
